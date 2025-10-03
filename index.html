@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile Card with Intro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    video#bgVideo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    .background-blur {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backdrop-filter: blur(8px);
+      z-index: -1;
+    }
+
+    .intro-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+      transition: opacity 0.5s ease;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      pointer-events: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(110vh);
+      }
+    }
+
+    .card-container {
+      perspective: 1000px;
+      cursor: pointer;
+      z-index: 10;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .profile-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 30px 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      min-width: 400px;
+      transform-style: preserve-3d;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transform: rotateX(0deg) rotateY(0deg);
+      transition: transform 0.1s ease-out;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .profile-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .profile-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .emoji {
+      font-size: 20px;
+    }
+
+    .profile-title {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .profile-time {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .profile-footer {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .footer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.6;
+    }
+
+    .secondary-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      margin-top: 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .secondary-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .secondary-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .secondary-info {
+      flex: 1;
+    }
+
+    .secondary-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .verified {
+      color: #63b3ed;
+      font-size: 12px;
+    }
+
+    .secondary-time {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Video Background -->
+  <video id="bgVideo" preload="auto" loop muted playsinline>
+    <source src="bg.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Blur Overlay -->
+  <div class="background-blur"></div>
+
+  <!-- Intro Screen -->
+  <div class="intro-overlay" id="introOverlay">
+    Click to Enter
+  </div>
+
+  <!-- Particle Snow -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Profile Card -->
+  <div class="card-container" id="cardContainer">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="profile-image">
+          <img src="discordpfp.png" alt="Profile Picture" onerror="this.style.display='none'">
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">oxg <span class="emoji"></span></div>
+          <div class="profile-title">Founder Of Gorilla Terror (74k+), EX Mc Dev.</div>
+          <div class="profile-time">- This Was Made By Claude Ai <3</div>
+        </div>
+      </div>
+
+      <div class="secondary-profile">
+        <div class="secondary-avatar">
+          <img src="discordpfp.png" alt="Secondary Profile Picture" onerror="this.style.display='none'">
+        </div>
+        <div class="secondary-info">
+          <div class="secondary-name">sisumei <span class="verified">☑️</span></div>
+          <div class="secondary-time">https://discord.gg/DMmzPZkKxp</div>
+        </div>
+      </div>
+
+      <div class="profile-footer">
+        <div class="footer-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+          </svg>
+          934
+        </div>
+        <div class="footer-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          United Kingdom
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    // Particle snow effect
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 100; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      const size = Math.random() * 3 + 2;
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.top = Math.random() * -100 + 'vh';
+      particle.style.animationDuration = `${Math.random() * 5 + 5}s`;
+      particle.style.animationDelay = `${Math.random() * 5}s`;
+      particlesContainer.appendChild(particle);
+    }
+
+    // Tilt effect
+    const cardContainer = document.getElementById('cardContainer');
+    const profileCard = cardContainer.querySelector('.profile-card');
+
+    cardContainer.addEventListener('mouseleave', () => {
+      profileCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    cardContainer.addEventListener('mousemove', (e) => {
+      const rect = cardContainer.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -15;
+      const rotateY = ((x - centerX) / centerX) * 15;
+      profileCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    // Click to enter logic
+    const introOverlay = document.getElementById('introOverlay');
+    const bgVideo = document.getElementById('bgVideo');
+
+    function startExperience() {
+      introOverlay.classList.add('hidden');
+      bgVideo.muted = false;
+      bgVideo.play();
+    }
+
+    // Trigger on any user interaction
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, startExperience, { once: true });
+    });
+  </script>
+</body>
+</html>
